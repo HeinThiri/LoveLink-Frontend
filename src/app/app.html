@@ -1,0 +1,696 @@
+<main class="app-shell">
+  <div class="bg-orb orb-one"></div>
+  <div class="bg-orb orb-two"></div>
+  @if (!isLoggedIn()) {
+    @if (showLanding()) {
+      <section class="landing-layout">
+        <header class="card landing-topbar">
+          <div class="brand">
+            <span class="brand-dot"></span>
+            <strong>LoveLink</strong>
+          </div>
+          <div class="topbar-actions">
+            <button type="button" class="ghost-btn" (click)="openAuth('login')">Sign In</button>
+            <button type="button" class="primary-btn" (click)="openAuth('register')">Create Account</button>
+          </div>
+        </header>
+
+        <article class="card landing-hero">
+          <div class="hero-copy">
+            <span class="status-badge">Modern Dating Website</span>
+            <h1>Find Real Connections, Not Random Swipes</h1>
+            <p class="subtitle">
+              Discover people by interests, react instantly, and move to private chat when it is a match. Built with a clean dashboard workflow and real-time messaging.
+            </p>
+            <div class="landing-cta">
+              <button type="button" class="primary-btn" (click)="openAuth('register')">Get Started Free</button>
+              <button type="button" class="secondary-btn" (click)="openAuth('login')">Sign In</button>
+            </div>
+            <div class="social-proof">
+              <span>12k+ Active Profiles</span>
+              <span>4.9/5 User Rating</span>
+              <span>Real-time Match Chat</span>
+            </div>
+          </div>
+
+          <div class="hero-visual">
+            <div class="phone-mock">
+              <div class="mock-header">
+                <strong>Discover</strong>
+                <small>Live now</small>
+              </div>
+              <div class="mock-profile">
+                <div class="mock-avatar">A</div>
+                <div>
+                  <strong>Ariana, 24</strong>
+                  <p>Music, travel, coffee lover</p>
+                </div>
+              </div>
+              <div class="mock-reactions">
+                <span>❤️</span><span>🔥</span><span>😍</span><span>👍</span><span>😊</span>
+              </div>
+              <button type="button">It is a match!</button>
+            </div>
+          </div>
+        </article>
+
+        <section class="landing-grid">
+          <article class="card landing-feature">
+            <h3>Discover People</h3>
+            <p>Browse profiles, react with emoji, and like people who match your interests.</p>
+          </article>
+          <article class="card landing-feature">
+            <h3>Smart Matches</h3>
+            <p>Mutual likes automatically become matches so you can start real conversations.</p>
+          </article>
+          <article class="card landing-feature">
+            <h3>Real-time Chat</h3>
+            <p>Instant messaging with your matches and a smooth dashboard workflow.</p>
+          </article>
+        </section>
+
+        <section class="landing-training">
+          <article class="card training-content">
+            <h3>User Guide & Training Video</h3>
+            <p class="subtitle">
+              New users can watch this short onboarding video and follow the steps below to start using the platform.
+            </p>
+            <ol class="training-steps">
+              <li>Create account and complete profile details.</li>
+              <li>Go to Discover and like profiles you are interested in.</li>
+              <li>When matched, open Chat and start conversation.</li>
+              <li>Update profile image, bio, and interests regularly.</li>
+            </ol>
+            <div class="training-buttons">
+              <button type="button" class="primary-btn" (click)="openAuth('register')">Start Training</button>
+              <a
+                class="ghost-btn"
+                href="https://www.youtube.com/results?search_query=dating+app+user+guide"
+                target="_blank"
+                rel="noopener"
+              >
+                More Tutorials
+              </a>
+            </div>
+          </article>
+        </section>
+
+      </section>
+    } @else {
+      <section class="auth-layout">
+        <aside class="card auth-info">
+          <span class="status-badge">Dating Platform</span>
+          <h1>LoveLink</h1>
+          <p class="subtitle">Discover people, match, and chat in one modern dashboard website.</p>
+          <ul class="feature-list">
+            <li>Discover profiles by interest</li>
+            <li>Like profiles and create matches</li>
+            <li>Chat with your matches instantly</li>
+          </ul>
+        </aside>
+
+        <section class="card auth-card">
+          <button type="button" class="ghost-btn back-btn" (click)="goLanding()">Back to Landing</button>
+          <h2>{{ authMode() === "register" ? "Create your dating profile" : "Welcome back" }}</h2>
+          <p class="subtitle">
+            {{ authMode() === "register" ? "Register in less than a minute." : "Login to continue matching." }}
+          </p>
+
+          <div class="auth-tabs">
+            <button
+              type="button"
+              [class.active]="authMode() === 'register'"
+              (click)="toggleAuthMode('register')"
+            >
+              Register
+            </button>
+            <button
+              type="button"
+              [class.active]="authMode() === 'login'"
+              (click)="toggleAuthMode('login')"
+            >
+              Login
+            </button>
+          </div>
+
+          <form class="auth-form" (ngSubmit)="submitAuthForm()">
+            @if (authMode() === "register") {
+              <label>
+                Full Name
+                <input name="name" [(ngModel)]="authForm.name" required minlength="2" placeholder="John Doe" />
+              </label>
+            }
+            <label>
+              Email Address
+              <input
+                type="email"
+                name="email"
+                [(ngModel)]="authForm.email"
+                required
+                placeholder="john@email.com"
+              />
+            </label>
+            <label>
+              Password
+              <div class="password-field">
+                <input
+                  [type]="showPassword() ? 'text' : 'password'"
+                  name="password"
+                  [(ngModel)]="authForm.password"
+                  required
+                  minlength="6"
+                  placeholder="At least 6 characters"
+                />
+                <button
+                  type="button"
+                  class="eye-btn"
+                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                  (click)="togglePasswordVisibility('password')"
+                >
+                  {{ showPassword() ? "🙈" : "👁️" }}
+                </button>
+              </div>
+            </label>
+
+            @if (authMode() === "register") {
+              <label>
+                Confirm Password
+                <div class="password-field">
+                  <input
+                    [type]="showConfirmPassword() ? 'text' : 'password'"
+                    name="confirmPassword"
+                    [(ngModel)]="authForm.confirmPassword"
+                    required
+                    minlength="6"
+                    placeholder="Re-enter password"
+                  />
+                  <button
+                    type="button"
+                    class="eye-btn"
+                    [attr.aria-label]="showConfirmPassword() ? 'Hide confirm password' : 'Show confirm password'"
+                    (click)="togglePasswordVisibility('confirmPassword')"
+                  >
+                    {{ showConfirmPassword() ? "🙈" : "👁️" }}
+                  </button>
+                </div>
+              </label>
+            }
+
+            <button class="primary-btn" type="submit" [disabled]="authLoading()">
+              {{ authLoading() ? "Please wait..." : (authMode() === "register" ? "Create Account" : "Sign In") }}
+            </button>
+          </form>
+
+          @if (authError()) {
+            <p class="error">{{ authError() }}</p>
+          }
+        </section>
+      </section>
+    }
+  } @else {
+    <section class="dashboard-layout">
+      <aside class="card dashboard-sidebar">
+        <h2>LoveLink</h2>
+        <p>{{ currentUser()?.name }}</p>
+
+        <nav class="dashboard-nav">
+          <button
+            type="button"
+            [class.active]="activeView() === 'overview'"
+            (click)="setActiveView('overview')"
+          >
+            Overview
+          </button>
+          <button
+            type="button"
+            [class.active]="activeView() === 'discover'"
+            (click)="setActiveView('discover')"
+          >
+            Discover
+          </button>
+          <button
+            type="button"
+            [class.active]="activeView() === 'matches'"
+            (click)="setActiveView('matches')"
+          >
+            Matches
+          </button>
+          <button
+            type="button"
+            [class.active]="activeView() === 'chat'"
+            (click)="setActiveView('chat')"
+          >
+            Chat
+          </button>
+          <button
+            type="button"
+            [class.active]="activeView() === 'profile'"
+            (click)="setActiveView('profile')"
+          >
+            Edit Profile
+          </button>
+        </nav>
+
+        <button type="button" class="primary-btn logout-btn" (click)="logout()">Logout</button>
+      </aside>
+
+      <section class="dashboard-content">
+        @if (activeView() === "overview") {
+          <section class="overview-grid">
+            <article class="card stat-card">
+              <h3>Discover Profiles</h3>
+              <p class="stat-value">{{ discoverProfiles().length }}</p>
+            </article>
+            <article class="card stat-card">
+              <h3>Your Matches</h3>
+              <p class="stat-value">{{ matches().length }}</p>
+            </article>
+            <article class="card stat-card">
+              <h3>Messages Opened</h3>
+              <p class="stat-value">{{ messages().length }}</p>
+            </article>
+            <article class="card stat-card">
+              <h3>Profile Completion</h3>
+              <p class="stat-value">{{ myProfile()?.bio ? "100%" : "70%" }}</p>
+            </article>
+            <article class="card stat-card">
+              <h3>Unread Notifications</h3>
+              <p class="stat-value">{{ notifications().filter((item) => !item.read).length }}</p>
+            </article>
+            <article class="card stat-card">
+              <h3>People Who Liked You</h3>
+              <p class="stat-value">{{ likedYou().length }}</p>
+            </article>
+          </section>
+          <section class="card notifications-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Notifications</h2>
+                <p>Likes, matches and messages.</p>
+              </div>
+              <button type="button" (click)="markAllNotificationsRead()">Mark all read</button>
+            </div>
+            <div class="users-list">
+              @for (item of notifications(); track item.id) {
+                <button
+                  type="button"
+                  class="user-item notification-item"
+                  [class.unread]="!item.read"
+                  (click)="markNotificationRead(item.id)"
+                >
+                  <strong>{{ item.title }}</strong>
+                  <span>{{ item.body || item.type }}</span>
+                </button>
+              } @empty {
+                <p class="muted">No notifications yet.</p>
+              }
+            </div>
+          </section>
+        }
+
+        @if (activeView() === "discover") {
+          <section class="discover-layout">
+            @if (datingNotice()) {
+              <p class="notice">{{ datingNotice() }}</p>
+            }
+            @if (datingError()) {
+              <p class="error">{{ datingError() }}</p>
+            }
+            <article class="card discover-filter-bar">
+              <label>
+                Min Age
+                <input
+                  type="number"
+                  min="18"
+                  max="100"
+                  [ngModel]="discoverFilters().minAge"
+                  (ngModelChange)="updateDiscoverFilter('minAge', $event)"
+                />
+              </label>
+              <label>
+                Max Age
+                <input
+                  type="number"
+                  min="18"
+                  max="100"
+                  [ngModel]="discoverFilters().maxAge"
+                  (ngModelChange)="updateDiscoverFilter('maxAge', $event)"
+                />
+              </label>
+              <label>
+                Gender
+                <input
+                  type="text"
+                  [ngModel]="discoverFilters().gender"
+                  (ngModelChange)="updateDiscoverFilter('gender', $event)"
+                  placeholder="Any"
+                />
+              </label>
+              <label>
+                Interested In
+                <input
+                  type="text"
+                  [ngModel]="discoverFilters().interestedIn"
+                  (ngModelChange)="updateDiscoverFilter('interestedIn', $event)"
+                  placeholder="Any"
+                />
+              </label>
+              <label>
+                Location
+                <input
+                  type="text"
+                  [ngModel]="discoverFilters().location"
+                  (ngModelChange)="updateDiscoverFilter('location', $event)"
+                  placeholder="City or area"
+                />
+              </label>
+              <div class="filter-actions">
+                <button type="button" class="primary-btn" (click)="applyDiscoverFilters()">Apply Filter</button>
+                <button type="button" class="secondary-btn" (click)="resetDiscoverFilters()">Reset</button>
+              </div>
+            </article>
+
+            <div class="discover-grid">
+              @for (profile of discoverProfiles(); track profile.id) {
+                <article class="card profile-card">
+                  <div class="avatar-mini">
+                    @if (profile.avatarUrl) {
+                      <img [src]="profile.avatarUrl" alt="profile" />
+                    } @else {
+                      <span>{{ profile.name.charAt(0) }}</span>
+                    }
+                  </div>
+                  <div class="profile-header">
+                    <h3>{{ profile.name }}, {{ profile.age }}</h3>
+                    <span>{{ profile.location || "Unknown city" }}</span>
+                  </div>
+                  <p class="profile-meta">
+                    @if (profile.verifiedBadge) {
+                      <span class="verified-pill">Verified</span>
+                    }
+                    @if (profile.isPremium) {
+                      <span class="premium-pill">Premium</span>
+                    }
+                  </p>
+                  <p class="profile-meta">{{ profile.gender || "Not set" }} | Interested in {{ profile.interestedIn || "not set" }}</p>
+                  <p>{{ profile.bio || "No bio yet." }}</p>
+                  @if (profile.interests.length) {
+                    <div class="interest-wrap">
+                      @for (interest of profile.interests; track interest) {
+                        <span>{{ interest }}</span>
+                      }
+                    </div>
+                  }
+                  <div class="discover-reactions">
+                    @for (emoji of ["❤️", "🔥", "😍", "👍", "😊"]; track emoji) {
+                      <button
+                        type="button"
+                        [disabled]="!profile.likedByMe"
+                        [class.selected]="profile.myReaction === emoji"
+                        [class.locked]="!profile.likedByMe"
+                        (click)="reactToProfile(profile, emoji)"
+                      >
+                        {{ emoji }}
+                      </button>
+                    }
+                  </div>
+                  <div class="discover-actions">
+                    @if (!profile.likedByMe) {
+                      <button
+                        type="button"
+                        class="primary-btn"
+                        (click)="likeProfile(profile)"
+                      >
+                        Like
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="secondary-btn"
+                        (click)="unlikeProfile(profile)"
+                      >
+                        Unlike
+                      </button>
+                    }
+
+                    <button
+                      type="button"
+                      class="skip-btn"
+                      (click)="skipProfile(profile)"
+                    >
+                      Skip
+                    </button>
+                    <button type="button" class="secondary-btn" (click)="blockProfile(profile)">Block</button>
+                    <button type="button" class="secondary-btn" (click)="reportProfile(profile)">Report</button>
+                  </div>
+                </article>
+              } @empty {
+                <p class="muted">No profiles available for discovery.</p>
+              }
+            </div>
+          </section>
+        }
+
+        @if (activeView() === "matches") {
+          <section class="matches-layout">
+            <article class="card matches-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Your Matches</h2>
+                  <p>People who liked you back.</p>
+                </div>
+                <button type="button" (click)="loadMatches()">Refresh</button>
+              </div>
+
+              <div class="users-list">
+                @for (match of matches(); track match.id) {
+                  <section class="match-item">
+                    <div>
+                      <div class="avatar-mini">
+                        @if (match.avatarUrl) {
+                          <img [src]="match.avatarUrl" alt="match" />
+                        } @else {
+                          <span>{{ match.name.charAt(0) }}</span>
+                        }
+                      </div>
+                      <strong>{{ match.name }}, {{ match.age }}</strong>
+                      <span>{{ match.location || "Unknown city" }}</span>
+                    </div>
+                    <p>{{ match.bio || "No bio yet." }}</p>
+                    <button type="button" class="primary-btn" (click)="openMatchChat(match)">
+                      Chat Now
+                    </button>
+                  </section>
+                } @empty {
+                  <p class="muted">No matches yet. Like more profiles in Discover.</p>
+                }
+              </div>
+            </article>
+          </section>
+        }
+
+        @if (activeView() === "chat") {
+          <section class="chat-layout">
+            <aside class="card users-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Matched Chats</h2>
+                  <p>Choose your match and start conversation.</p>
+                </div>
+              </div>
+
+              <div class="users-list">
+                @for (match of matches(); track match.id) {
+                  <button
+                    type="button"
+                    class="user-item"
+                    [class.selected]="selectedUser()?.id === match.id"
+                    (click)="openMatchChat(match)"
+                  >
+                    <strong>{{ match.name }}</strong>
+                    <span>{{ match.email }} {{ match.isOnline ? "• online" : "" }}</span>
+                  </button>
+                } @empty {
+                  <p class="muted">No matches yet. Get a match from Discover first.</p>
+                }
+              </div>
+            </aside>
+
+            <section class="card messages-panel">
+              @if (!selectedConversationId()) {
+                <div class="empty-state">Select a user from left to begin chatting.</div>
+              } @else {
+                <div class="messages-scroll">
+                  @for (message of messages(); track message.id) {
+                    <article
+                      class="message-item"
+                      [class.mine]="(message.sender.id || message.sender._id) === currentUser()?.id"
+                    >
+                      <header>{{ message.sender.name }}</header>
+                      <p>{{ message.text }}</p>
+                      @if ((message.sender.id || message.sender._id) === currentUser()?.id) {
+                        <small>{{ (message.readBy?.length || 0) > 1 ? "Read" : "Sent" }}</small>
+                      }
+                    </article>
+                  } @empty {
+                    <p class="muted">No messages yet. Say hello.</p>
+                  }
+                </div>
+                @if (typingUserId()) {
+                  <p class="muted typing-indicator">Typing...</p>
+                }
+
+                <form class="composer" (ngSubmit)="sendMessage()">
+                  <input
+                    name="messageText"
+                    [(ngModel)]="messageText"
+                    (ngModelChange)="onMessageTyping()"
+                    placeholder="Type message..."
+                    autocomplete="off"
+                    required
+                  />
+                  <button class="primary-btn" type="submit">Send</button>
+                </form>
+              }
+            </section>
+          </section>
+        }
+
+        @if (activeView() === "profile") {
+          <section class="profile-layout">
+            <article class="card profile-edit-card">
+              <h2>Edit Your Profile</h2>
+              <p class="subtitle">Update your details to get better matches.</p>
+              <div class="profile-status-row">
+                <span class="verified-pill" [class.dimmed]="!myProfile()?.verifiedBadge">
+                  {{ myProfile()?.verifiedBadge ? "Verified Profile" : "Verification Pending" }}
+                </span>
+                <span class="premium-pill" [class.dimmed]="!myProfile()?.isPremium">
+                  {{ myProfile()?.isPremium ? "Premium Active" : "Free Plan" }}
+                </span>
+              </div>
+
+              <form class="profile-form" (ngSubmit)="saveMyProfile()">
+                <div class="verify-actions">
+                  <button type="button" class="secondary-btn" (click)="verifySelfie()">
+                    Verify Selfie Badge
+                  </button>
+                  <button type="button" class="primary-btn" (click)="activatePremium()">
+                    Activate Premium
+                  </button>
+                </div>
+                <section class="avatar-upload-section">
+                  <div class="avatar-preview-wrap">
+                    <div class="avatar-preview">
+                      @if (getAvatarPreviewUrl()) {
+                        <img [src]="getAvatarPreviewUrl()" alt="Your avatar" />
+                      } @else {
+                        <span>{{ currentUser()?.name?.charAt(0) || "U" }}</span>
+                      }
+                    </div>
+                    <p class="avatar-tip">Square image looks best (JPG/PNG).</p>
+                  </div>
+
+                  <div class="avatar-actions">
+                    <label class="avatar-file-input">
+                      <span>Choose Image</span>
+                      <input type="file" accept="image/*" (change)="onAvatarFileSelected($event)" />
+                    </label>
+                    <p class="avatar-file-name">
+                      {{ selectedAvatarFile()?.name || "No image selected yet." }}
+                    </p>
+                    <button
+                      type="button"
+                      class="primary-btn"
+                      [disabled]="avatarUploading()"
+                      (click)="uploadAvatar()"
+                    >
+                      {{ avatarUploading() ? "Uploading..." : "Save Profile Image" }}
+                    </button>
+                  </div>
+                </section>
+
+                <div class="profile-grid">
+                  <label>
+                    Age
+                    <input
+                      type="number"
+                      name="age"
+                      min="18"
+                      max="100"
+                      [ngModel]="profileForm.age"
+                      (ngModelChange)="profileForm.age = $event"
+                      required
+                    />
+                  </label>
+                  <label>
+                    Gender
+                    <input
+                      type="text"
+                      name="gender"
+                      [ngModel]="profileForm.gender"
+                      (ngModelChange)="profileForm.gender = $event"
+                      placeholder="Male / Female / Non-binary"
+                    />
+                  </label>
+                  <label>
+                    Interested In
+                    <input
+                      type="text"
+                      name="interestedIn"
+                      [ngModel]="profileForm.interestedIn"
+                      (ngModelChange)="profileForm.interestedIn = $event"
+                      placeholder="Women / Men / Everyone"
+                    />
+                  </label>
+                  <label>
+                    Location
+                    <input
+                      type="text"
+                      name="location"
+                      [ngModel]="profileForm.location"
+                      (ngModelChange)="profileForm.location = $event"
+                      placeholder="Yangon"
+                    />
+                  </label>
+                  <label class="full-width">
+                    Interests (comma separated)
+                    <input
+                      type="text"
+                      name="interests"
+                      [ngModel]="profileForm.interests"
+                      (ngModelChange)="profileForm.interests = $event"
+                      placeholder="music, movies, travel"
+                    />
+                  </label>
+                  <label class="full-width">
+                    Bio
+                    <textarea
+                      name="bio"
+                      [ngModel]="profileForm.bio"
+                      (ngModelChange)="profileForm.bio = $event"
+                      rows="5"
+                      maxlength="300"
+                      placeholder="Tell people about yourself..."
+                    ></textarea>
+                  </label>
+                </div>
+
+                <button class="primary-btn" type="submit" [disabled]="profileSaving()">
+                  {{ profileSaving() ? "Saving..." : "Save Profile" }}
+                </button>
+              </form>
+
+              @if (datingNotice()) {
+                <p class="notice">{{ datingNotice() }}</p>
+              }
+              @if (datingError()) {
+                <p class="error">{{ datingError() }}</p>
+              }
+            </article>
+          </section>
+        }
+      </section>
+    </section>
+  }
+</main>
