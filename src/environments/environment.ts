@@ -1,4 +1,4 @@
 export const environment = {
-  apiBaseUrl: "http://localhost:5000/api",
-  socketUrl: "http://localhost:5000",
+  apiBaseUrl: "https://lovelink-backend-gwr4.onrender.com/api",
+  socketUrl: "https://lovelink-backend-gwr4.onrender.com",
 };
